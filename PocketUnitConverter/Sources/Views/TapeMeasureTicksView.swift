@@ -27,7 +27,7 @@ struct TapeMeasureTicksView: View {
 
                 context.stroke(
                     path,
-                    with: .color(.secondary.opacity(isMajor ? 0.85 : 0.45)),
+                    with: .color(AppTheme.silverTick.opacity(isMajor ? 0.55 : 0.22)),
                     lineWidth: lineWidth
                 )
             }

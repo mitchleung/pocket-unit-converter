@@ -43,6 +43,7 @@ targets:
     scheme:
       testTargets:
         - PocketUnitConverterTests
+        - PocketUnitConverterUITests
 
   PocketUnitConverterMac:
     type: application
@@ -103,3 +104,16 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         BUNDLE_LOADER: ""
         TEST_HOST: ""
+
+  PocketUnitConverterUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PocketUnitConverterUITests
+    dependencies:
+      - target: PocketUnitConverter
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: PocketUnitConverter

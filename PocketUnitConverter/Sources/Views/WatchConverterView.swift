@@ -11,13 +11,13 @@ struct WatchConverterView: View {
     @State private var toDragAccumulated: CGFloat = 0
     private let stepThreshold: CGFloat = 22
 
-    // Logo-aligned palette
-    private let navyDeep = Color(red: 0.04, green: 0.13, blue: 0.30)
-    private let navyMid = Color(red: 0.07, green: 0.23, blue: 0.51)
-    private let royalBlue = Color(red: 0.12, green: 0.35, blue: 0.88)
-    private let silverTick = Color(red: 0.80, green: 0.84, blue: 0.88)
-    private let brassGold = Color(red: 0.90, green: 0.70, blue: 0.31)
-    private let cyanAccent = Color(red: 0.49, green: 0.98, blue: 1.00)
+    // Logo-aligned palette (shared)
+    private var navyDeep: Color { AppTheme.navyDeep }
+    private var navyMid: Color { AppTheme.navyMid }
+    private var royalBlue: Color { AppTheme.royalBlue }
+    private var silverTick: Color { AppTheme.silverTick }
+    private var brassGold: Color { AppTheme.brassGold }
+    private var cyanAccent: Color { AppTheme.cyanAccent }
 
     var body: some View {
         GeometryReader { geo in
@@ -111,24 +111,25 @@ struct WatchConverterView: View {
                 )
 
                 // 12 o'clock: Output (converted result + TO symbol)
-                VStack(spacing: 1) {
+                VStack(spacing: 2) {
                     Text(viewModel.resultText)
                         .font(.system(.title3, design: .rounded).weight(.bold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
-                    Text("\(viewModel.toUnit.symbol) (OUT)")
-                        .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                        .foregroundStyle(brassGold)
+                    Text("\(viewModel.toUnit.symbol.uppercased()) (OUTPUT)")
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .foregroundStyle(AppTheme.brassGold)
+                        .tracking(0.6)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(navyDeep.opacity(0.9), in: Capsule())
-                .overlay(Capsule().stroke(brassGold.opacity(0.65), lineWidth: 1))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(AppTheme.panel.opacity(0.92), in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.brassGold.opacity(0.85), lineWidth: 1.2))
                 .position(x: cx, y: h * 0.15)
 
                 // 6 o'clock: Input (editable field + FROM symbol)
-                VStack(spacing: 1) {
+                VStack(spacing: 2) {
                     TextField("0", text: Binding(
                         get: { viewModel.inputText },
                         set: { viewModel.updateInput($0) }
@@ -138,15 +139,23 @@ struct WatchConverterView: View {
                     .multilineTextAlignment(.center)
                     .frame(width: 78)
 
-                    Text("\(viewModel.fromUnit.symbol) (IN)")
-                        .font(.system(size: 9.5, weight: .bold, design: .rounded))
-                        .foregroundStyle(cyanAccent)
+                    Text("\(viewModel.fromUnit.symbol.uppercased()) (INPUT)")
+                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .foregroundStyle(AppTheme.cyanAccent)
+                        .tracking(0.6)
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(navyDeep.opacity(0.9), in: Capsule())
-                .overlay(Capsule().stroke(cyanAccent.opacity(0.5), lineWidth: 1))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(AppTheme.panel.opacity(0.92), in: RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.cyanAccent.opacity(0.85), lineWidth: 1.2))
                 .position(x: cx, y: h * 0.85)
+
+                // Center divider
+                Path { path in
+                    path.move(to: CGPoint(x: cx, y: 0))
+                    path.addLine(to: CGPoint(x: cx, y: h))
+                }
+                .stroke(AppTheme.silverTick.opacity(0.22), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
 
                 // Center Swap Button (vertically aligned with both disc centers)
                 Button {
@@ -159,15 +168,24 @@ struct WatchConverterView: View {
                 } label: {
                     ZStack {
                         Circle()
-                            .fill(navyDeep)
-                            .frame(width: 42, height: 42)
+                            .fill(AppTheme.panel)
+                            .frame(width: 46, height: 46)
                             .overlay(
-                                Circle().stroke(brassGold, lineWidth: 2)
+                                Circle().stroke(AppTheme.brassGold, lineWidth: 2)
+                            )
+                            .overlay(
+                                Circle().stroke(Color.white.opacity(0.18), lineWidth: 0.8)
+                                    .padding(4)
                             )
 
-                        Image(systemName: "arrow.left.arrow.right")
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(brassGold)
+                        VStack(spacing: 1) {
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(AppTheme.brassGold)
+                            Image(systemName: "arrow.left")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(AppTheme.silverTick)
+                        }
                     }
                 }
                 .buttonStyle(.plain)
@@ -213,7 +231,21 @@ private struct ClockWheelHalf: View {
             // Disc body
             Circle()
                 .fill(Color.black.opacity(0.18))
+                .overlay(
+                    Circle()
+                        .stroke(
+                            isFromDisc ? AppTheme.silverTick.opacity(0.40) : AppTheme.brassGold.opacity(0.45),
+                            lineWidth: 1.5
+                        )
+                )
                 .frame(width: diameter, height: diameter)
+
+            Circle()
+                .stroke(
+                    isFromDisc ? AppTheme.silverTick.opacity(0.30) : AppTheme.brassGold.opacity(0.30),
+                    style: StrokeStyle(lineWidth: 1, dash: [3, 7])
+                )
+                .frame(width: (radius - 34) * 2, height: (radius - 34) * 2)
 
             // Analog-clock ticks (rotated with the wheel)
             Canvas { context, size in
@@ -236,7 +268,7 @@ private struct ClockWheelHalf: View {
 
                     context.stroke(
                         p,
-                        with: .color(tickColor.opacity(isHour ? 0.9 : 0.35)),
+                        with: .color(tickColor.opacity(isHour ? 0.9 : 0.5)),
                         lineWidth: isHour ? 2.2 : 1.0
                     )
                 }
@@ -247,24 +279,25 @@ private struct ClockWheelHalf: View {
             // Active selection marker (fixed at 9 o'clock for FROM / 3 o'clock for TO)
             Text(activeSymbol)
                 .font(.system(.callout, design: .rounded).weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(isFromDisc ? .white : AppTheme.brassLight)
+                .frame(minWidth: 40)
                 .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(navyDeep.opacity(0.95), in: RoundedRectangle(cornerRadius: 6))
+                .padding(.vertical, 6)
+                .background(AppTheme.panel.opacity(0.95), in: RoundedRectangle(cornerRadius: 8))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(accentColor, lineWidth: 1.5)
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(accentColor, lineWidth: 1.8)
                 )
                 .offset(x: isFromDisc ? (radius - 28) : -(radius - 28))
 
             // Faint neighbor hints around the active edge (optional visual context)
-            ForEach(Array(neighborSymbols.enumerated()), id: \.offset) { idx, sym in
-                let yOffset: CGFloat = [ -18, -9, 9, 18 ][min(idx, 3)]
+            ForEach(Array(Array(neighborSymbols.dropFirst(1).prefix(2)).enumerated()), id: \.offset) { idx, sym in
+                let yOffset: CGFloat = [-30, 30][min(idx, 1)]
                 Text(sym)
-                    .font(.system(size: 8, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.22))
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(AppTheme.silverTick.opacity(0.6))
                     .offset(
-                        x: isFromDisc ? (radius - 52) : -(radius - 52),
+                        x: isFromDisc ? (radius - 62) : -(radius - 62),
                         y: yOffset
                     )
             }
@@ -272,5 +305,5 @@ private struct ClockWheelHalf: View {
         .frame(width: diameter, height: diameter)
     }
 
-    private let navyDeep = Color(red: 0.05, green: 0.14, blue: 0.32)
+    private var navyDeep: Color { AppTheme.panel }
 }

@@ -19,15 +19,16 @@ struct AboutView: View {
                     VStack(spacing: 6) {
                         Text("Pocket Unit Converter")
                             .font(.title2.weight(.bold))
+                            .foregroundStyle(.white)
                         Text("Version \(Bundle.main.appVersionString)")
                             .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AppTheme.silverTick.opacity(0.75))
                     }
 
                     Text("Pocket Unit Converter is a simple offline unit converter for everyday measurements. Convert length, weight/mass, volume, temperature, and area quickly on your Apple devices.")
                         .font(.body)
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppTheme.silverTick.opacity(0.85))
                         .padding(.horizontal)
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -36,11 +37,16 @@ struct AboutView: View {
                         Label("iOS, iPadOS, macOS, watchOS", systemImage: "apple.logo")
                     }
                     .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.9))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
                     .background(
                         RoundedRectangle(cornerRadius: 16)
-                            .fill(Color.primary.opacity(0.05))
+                            .fill(AppTheme.cardBackground)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(AppTheme.silverTick.opacity(0.12), lineWidth: 1)
+                            )
                     )
 
                     Link(destination: repoURL) {
@@ -48,10 +54,12 @@ struct AboutView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(AppTheme.brassGold)
+                    .foregroundStyle(AppTheme.navyDeep)
 
                     Text("https://github.com/mitchleung/pocket-unit-converter")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppTheme.silverTick.opacity(0.65))
                         #if !os(watchOS)
                         .textSelection(.enabled)
                         #endif
@@ -59,6 +67,10 @@ struct AboutView: View {
                 .padding(24)
                 .frame(maxWidth: 700)
                 .frame(maxWidth: .infinity)
+            }
+            .background {
+                AppTheme.background
+                    .ignoresSafeArea()
             }
             .navigationTitle("About")
             #if os(iOS)
@@ -71,8 +83,12 @@ struct AboutView: View {
                         dismiss()
                     } label: {
                         Image(systemName: "xmark")
+                            .font(.system(size: 12, weight: .semibold))
+                            .frame(width: 20, height: 20)
                     }
+                    .buttonStyle(.borderless)
                     .accessibilityLabel("Close")
+                    .help("Close")
                 }
                 #else
                 ToolbarItem(placement: .topBarTrailing) {
@@ -81,11 +97,14 @@ struct AboutView: View {
                     } label: {
                         Image(systemName: "xmark")
                     }
+                    .tint(AppTheme.brassGold)
                     .accessibilityLabel("Close")
                 }
                 #endif
             }
         }
+        .preferredColorScheme(.dark)
+        .tint(AppTheme.brassGold)
     }
 }
 

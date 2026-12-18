@@ -173,4 +173,55 @@ final class ConversionEngineTests: XCTestCase {
         XCTAssertEqual(UnitCatalog.defaultFrom.id, "length.m")
         XCTAssertEqual(UnitCatalog.defaultTo.id, "length.ft")
     }
+
+    func testParseInputHandlesGroupedUSNumber() {
+        let value = ConversionEngine.parseInput("1,234.56", locale: Locale(identifier: "en_US"))
+        XCTAssertEqual(value ?? 0, 1234.56, accuracy: 0.000001)
+    }
+
+    func testParseInputHandlesGroupedEuropeanNumber() {
+        let value = ConversionEngine.parseInput("1.234,56", locale: Locale(identifier: "de_DE"))
+        XCTAssertEqual(value ?? 0, 1234.56, accuracy: 0.000001)
+    }
+
+    func testParseInputHandlesSpacesAndNBSP() {
+        XCTAssertEqual(ConversionEngine.parseInput("1 234.5", locale: Locale(identifier: "en_US")) ?? 0, 1234.5, accuracy: 0.000001)
+        XCTAssertEqual(ConversionEngine.parseInput("1\u{00A0}234,5", locale: Locale(identifier: "fr_FR")) ?? 0, 1234.5, accuracy: 0.000001)
+    }
+
+    func testParseInputPlusSignAndInvalid() {
+        XCTAssertEqual(ConversionEngine.parseInput("+12.5", locale: Locale(identifier: "en_US")) ?? 0, 12.5, accuracy: 0.000001)
+        XCTAssertNil(ConversionEngine.parseInput("abc", locale: Locale(identifier: "en_US")))
+        XCTAssertNil(ConversionEngine.parseInput("12a3", locale: Locale(identifier: "en_US")))
+        XCTAssertNil(ConversionEngine.parseInput("--5", locale: Locale(identifier: "en_US")))
+    }
+
+    func testFormatZeroAndNegative() {
+        XCTAssertEqual(ConversionEngine.format(0, locale: Locale(identifier: "en_US")), "0")
+        XCTAssertEqual(ConversionEngine.format(-12.5, locale: Locale(identifier: "en_US")), "-12.5")
+    }
+
+    func testFormatUsesScientificNotationForExtremeValues() {
+        let formatted = ConversionEngine.format(0.00000012, locale: Locale(identifier: "en_US"))
+        XCTAssertTrue(formatted.contains("E") || formatted.contains("e"))
+    }
+
+    func testMismatchedCategoryReturnsOriginalValue() {
+        let meter = UnitCatalog.unit(for: "length.m")!
+        let kilogram = UnitCatalog.unit(for: "weight.kg")!
+        XCTAssertEqual(ConversionEngine.convert(42, from: meter, to: kilogram), 42, accuracy: 0.000001)
+    }
+
+    func testAllUnitIDsAreUnique() {
+        let ids = UnitCatalog.allUnits.map(\.id)
+        XCTAssertEqual(ids.count, Set(ids).count)
+    }
+
+    func testEveryUnitHasSymbolAndName() {
+        for unit in UnitCatalog.allUnits {
+            XCTAssertFalse(unit.id.isEmpty)
+            XCTAssertFalse(unit.name.isEmpty)
+            XCTAssertFalse(unit.symbol.isEmpty)
+        }
+    }
 }
