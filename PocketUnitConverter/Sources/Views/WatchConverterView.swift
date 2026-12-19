@@ -48,7 +48,8 @@ struct WatchConverterView: View {
                     neighborSymbols: viewModel.fromNeighborSymbols,
                     isFromDisc: true,
                     accentColor: cyanAccent,
-                    tickColor: silverTick
+                    tickColor: silverTick,
+                    screenWidth: w
                 )
                 .position(x: cx - horizontalShift, y: cy)
                 .mask(
@@ -57,23 +58,7 @@ struct WatchConverterView: View {
                         Color.clear.frame(width: w / 2)
                     }
                 )
-                .gesture(
-                    DragGesture(minimumDistance: 4)
-                        .onChanged { value in
-                            let delta = value.translation.height - fromDragAccumulated
-                            if abs(delta) >= stepThreshold {
-                                let steps = Int(delta / stepThreshold)
-                                viewModel.stepFromUnit(by: -steps)
-                                fromDragAccumulated += CGFloat(steps) * stepThreshold
-                                #if os(watchOS)
-                                WKInterfaceDevice.current().play(.click)
-                                #endif
-                            }
-                        }
-                        .onEnded { _ in
-                            fromDragAccumulated = 0
-                        }
-                )
+                .allowsHitTesting(false)
 
                 // TO Disc: shifted right, masked to right half, active value at 3 o'clock
                 ClockWheelHalf(
@@ -83,7 +68,8 @@ struct WatchConverterView: View {
                     neighborSymbols: viewModel.toNeighborSymbols,
                     isFromDisc: false,
                     accentColor: brassGold,
-                    tickColor: silverTick.opacity(0.85)
+                    tickColor: silverTick.opacity(0.85),
+                    screenWidth: w
                 )
                 .position(x: cx + horizontalShift, y: cy)
                 .mask(
@@ -92,41 +78,78 @@ struct WatchConverterView: View {
                         Color.black.frame(width: w / 2)
                     }
                 )
-                .gesture(
-                    DragGesture(minimumDistance: 4)
-                        .onChanged { value in
-                            let delta = value.translation.height - toDragAccumulated
-                            if abs(delta) >= stepThreshold {
-                                let steps = Int(delta / stepThreshold)
-                                viewModel.stepToUnit(by: -steps)
-                                toDragAccumulated += CGFloat(steps) * stepThreshold
-                                #if os(watchOS)
-                                WKInterfaceDevice.current().play(.click)
-                                #endif
-                            }
-                        }
-                        .onEnded { _ in
-                            toDragAccumulated = 0
-                        }
-                )
+                .allowsHitTesting(false)
+
+                // Gesture areas (limited to each half so they don't block the info button)
+                HStack(spacing: 0) {
+                    VStack(spacing: 0) {
+                        // Reserve top-left corner for the About button.
+                        Color.clear
+                            .frame(width: w / 2, height: 44)
+                            .allowsHitTesting(false)
+
+                        Color.clear
+                            .frame(width: w / 2, height: max(0, h - 44))
+                            .contentShape(Rectangle())
+                            .gesture(
+                                DragGesture(minimumDistance: 4)
+                                    .onChanged { value in
+                                        let delta = value.translation.height - fromDragAccumulated
+                                        if abs(delta) >= stepThreshold {
+                                            let steps = Int(delta / stepThreshold)
+                                            viewModel.stepFromUnit(by: -steps)
+                                            fromDragAccumulated += CGFloat(steps) * stepThreshold
+                                            #if os(watchOS)
+                                            WKInterfaceDevice.current().play(.click)
+                                            #endif
+                                        }
+                                    }
+                                    .onEnded { _ in
+                                        fromDragAccumulated = 0
+                                    }
+                            )
+                    }
+                    .frame(width: w / 2, height: h)
+
+                    Color.clear
+                        .frame(width: w / 2, height: h)
+                        .contentShape(Rectangle())
+                        .gesture(
+                            DragGesture(minimumDistance: 4)
+                                .onChanged { value in
+                                    let delta = value.translation.height - toDragAccumulated
+                                    if abs(delta) >= stepThreshold {
+                                        let steps = Int(delta / stepThreshold)
+                                        viewModel.stepToUnit(by: -steps)
+                                        toDragAccumulated += CGFloat(steps) * stepThreshold
+                                        #if os(watchOS)
+                                        WKInterfaceDevice.current().play(.click)
+                                        #endif
+                                    }
+                                }
+                                .onEnded { _ in
+                                    toDragAccumulated = 0
+                                }
+                        )
+                }
 
                 // 12 o'clock: Output (converted result + TO symbol)
-                VStack(spacing: 2) {
+                VStack(spacing: 1) {
                     Text(viewModel.resultText)
-                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .font(.system(size: 15, weight: .bold, design: .rounded))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.65)
                     Text("\(viewModel.toUnit.symbol.uppercased()) (OUTPUT)")
-                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .font(.system(size: 8, weight: .bold, design: .rounded))
                         .foregroundStyle(AppTheme.brassGold)
-                        .tracking(0.6)
+                        .tracking(0.5)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(AppTheme.panel.opacity(0.92), in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.brassGold.opacity(0.85), lineWidth: 1.2))
-                .position(x: cx, y: h * 0.15)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(AppTheme.panel.opacity(0.92), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.brassGold.opacity(0.85), lineWidth: 1))
+                .position(x: cx, y: h * 0.22)
 
                 // 6 o'clock: Input (editable field + FROM symbol)
                 VStack(spacing: 2) {
@@ -134,20 +157,22 @@ struct WatchConverterView: View {
                         get: { viewModel.inputText },
                         set: { viewModel.updateInput($0) }
                     ))
-                    .font(.system(.body, design: .rounded).weight(.bold))
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
-                    .frame(width: 78)
+                    .frame(width: 72, height: 20)
+                    .clipped()
 
                     Text("\(viewModel.fromUnit.symbol.uppercased()) (INPUT)")
-                        .font(.system(size: 9, weight: .bold, design: .rounded))
+                        .font(.system(size: 8, weight: .bold, design: .rounded))
                         .foregroundStyle(AppTheme.cyanAccent)
-                        .tracking(0.6)
+                        .tracking(0.5)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(AppTheme.panel.opacity(0.92), in: RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(AppTheme.cyanAccent.opacity(0.85), lineWidth: 1.2))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(AppTheme.panel.opacity(0.92), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(AppTheme.cyanAccent.opacity(0.85), lineWidth: 1))
                 .position(x: cx, y: h * 0.85)
 
                 // Center divider
@@ -178,12 +203,12 @@ struct WatchConverterView: View {
                                     .padding(4)
                             )
 
-                        VStack(spacing: 1) {
+                        VStack(spacing: 2) {
                             Image(systemName: "arrow.right")
-                                .font(.system(size: 9, weight: .bold))
+                                .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(AppTheme.brassGold)
                             Image(systemName: "arrow.left")
-                                .font(.system(size: 9, weight: .bold))
+                                .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(AppTheme.silverTick)
                         }
                     }
@@ -191,28 +216,33 @@ struct WatchConverterView: View {
                 .buttonStyle(.plain)
                 .position(x: cx, y: cy)
 
-                // Small info button (top-right)
+                // Small info button (top-left)
                 VStack {
                     HStack {
-                        Spacer()
                         Button {
                             showAbout = true
                         } label: {
                             Image(systemName: "info")
-                                .font(.system(size: 10, weight: .semibold))
-                                .frame(width: 24, height: 24)
-                                .background(Circle().fill(Color.black.opacity(0.25)))
+                                .font(.system(size: 11, weight: .semibold))
                                 .foregroundStyle(.white.opacity(0.9))
+                                .frame(width: 28, height: 28)
+                                .background(Circle().fill(Color.black.opacity(0.28)))
                         }
                         .buttonStyle(.plain)
+                        .contentShape(Rectangle())
                         .accessibilityLabel("About")
+                        Spacer()
                     }
                     Spacer()
                 }
-                .padding(.top, 2)
-                .padding(.trailing, 2)
+                .padding(.top, 10)
+                .padding(.leading, 10)
+                .allowsHitTesting(true)
+                .zIndex(10)
             }
+            .ignoresSafeArea()
         }
+        .ignoresSafeArea()
     }
 }
 
@@ -220,10 +250,11 @@ private struct ClockWheelHalf: View {
     let radius: CGFloat
     let angleDegrees: Double
     let activeSymbol: String
-    let neighborSymbols: [String]
+    let neighborSymbols: [(offset: Int, symbol: String)]
     let isFromDisc: Bool
     let accentColor: Color
     let tickColor: Color
+    let screenWidth: CGFloat
 
     var body: some View {
         let diameter = radius * 2
@@ -280,6 +311,8 @@ private struct ClockWheelHalf: View {
             Text(activeSymbol)
                 .font(.system(.callout, design: .rounded).weight(.bold))
                 .foregroundStyle(isFromDisc ? .white : AppTheme.brassLight)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .frame(minWidth: 40)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
@@ -288,18 +321,23 @@ private struct ClockWheelHalf: View {
                     RoundedRectangle(cornerRadius: 8)
                         .stroke(accentColor, lineWidth: 1.8)
                 )
-                .offset(x: isFromDisc ? (radius - 28) : -(radius - 28))
+                .offset(x: isFromDisc ? (radius - (screenWidth * 0.36 - 36)) : -(radius - (screenWidth * 0.36 - 36)))
 
             // Faint neighbor hints around the active edge (optional visual context)
-            ForEach(Array(Array(neighborSymbols.dropFirst(1).prefix(2)).enumerated()), id: \.offset) { idx, sym in
-                let yOffset: CGFloat = [-30, 30][min(idx, 1)]
-                Text(sym)
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
-                    .foregroundStyle(AppTheme.silverTick.opacity(0.6))
-                    .offset(
-                        x: isFromDisc ? (radius - 62) : -(radius - 62),
-                        y: yOffset
-                    )
+            ForEach(neighborSymbols, id: \.offset) { item in
+                let distance = abs(item.offset)
+                let angle = Double(item.offset) * 9.0
+                let radians = angle * .pi / 180
+                let labelRadius = radius - (screenWidth * 0.36 - 56)
+                let x = (isFromDisc ? 1.0 : -1.0) * labelRadius * cos(radians)
+                let y = labelRadius * sin(radians)
+                let opacity = max(0.18, 0.62 - (Double(distance - 1) * 0.16))
+                let size: CGFloat = distance == 1 ? 11 : (distance == 2 ? 9.5 : 8)
+                Text(item.symbol)
+                    .font(.system(size: size, weight: .semibold, design: .rounded))
+                    .foregroundStyle(AppTheme.silverTick.opacity(opacity))
+                    .rotationEffect(.degrees(isFromDisc ? angle : -angle))
+                    .offset(x: x, y: y)
             }
         }
         .frame(width: diameter, height: diameter)

@@ -37,19 +37,6 @@ final class ConversionEngineTests: XCTestCase {
         XCTAssertEqual(result, 3.785411784, accuracy: 0.000001)
     }
 
-    func testVolumeUKGallonToLiter() {
-        let from = UnitCatalog.unit(for: "volume.uk_gal")!
-        let to = UnitCatalog.unit(for: "volume.l")!
-        let result = ConversionEngine.convert(1, from: from, to: to)
-        XCTAssertEqual(result, 4.54609, accuracy: 0.000001)
-    }
-
-    func testVolumeUKPintToUSPint() {
-        let from = UnitCatalog.unit(for: "volume.uk_pt")!
-        let to = UnitCatalog.unit(for: "volume.us_pt")!
-        let result = ConversionEngine.convert(1, from: from, to: to)
-        XCTAssertEqual(result, 1.2009499255, accuracy: 0.000001)
-    }
 
     func testTemperatureCelsiusToFahrenheit() {
         let c = UnitCatalog.unit(for: "temp.c")!
@@ -125,14 +112,12 @@ final class ConversionEngineTests: XCTestCase {
         }
     }
 
-    func testVolumeHasUSAndUKUnits() {
+    func testVolumeHasExpectedUnits() {
         let ids = Set(UnitCategory.volume.units.map(\.id))
         XCTAssertTrue(ids.contains("volume.us_gal"))
-        XCTAssertTrue(ids.contains("volume.uk_gal"))
         XCTAssertTrue(ids.contains("volume.us_pt"))
-        XCTAssertTrue(ids.contains("volume.uk_pt"))
         XCTAssertTrue(ids.contains("volume.us_floz"))
-        XCTAssertTrue(ids.contains("volume.uk_floz"))
+        XCTAssertFalse(ids.contains(where: { $0.contains(".uk_") }))
     }
 
     func testFormatTrimsTrailingZeros() {

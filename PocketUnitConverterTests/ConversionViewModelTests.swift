@@ -116,8 +116,10 @@ final class ConversionViewModelTests: XCTestCase {
         let vm = ConversionViewModel(defaults: makeDefaults())
         vm.selectFrom(UnitCatalog.allUnits[0])
         XCTAssertEqual(vm.fromClockAngleDegrees, 0, accuracy: 0.0001)
-        XCTAssertTrue(vm.fromNeighborSymbols.count <= 4)
-        XCTAssertFalse(vm.fromNeighborSymbols.contains(vm.fromUnit.symbol))
+        XCTAssertTrue(vm.fromNeighborSymbols.count <= 6)
+        XCTAssertFalse(vm.fromNeighborSymbols.contains(where: { $0.symbol == vm.fromUnit.symbol }))
+        XCTAssertTrue(vm.fromNeighborSymbols.contains(where: { $0.offset == 1 }))
+        XCTAssertTrue(vm.fromNeighborSymbols.contains(where: { $0.offset == 3 }))
     }
 
     func testInvalidSavedDefaultsFallBackToDefaults() {

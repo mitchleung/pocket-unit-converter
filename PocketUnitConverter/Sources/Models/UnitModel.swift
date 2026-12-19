@@ -37,17 +37,13 @@ enum UnitCategory: String, CaseIterable, Identifiable, Codable {
                 UnitItem(id: "volume.ml", name: "Milliliter", symbol: "mL", category: self, toBase: { $0 / 1000 }, fromBase: { $0 * 1000 }),
                 UnitItem(id: "volume.l", name: "Liter", symbol: "L", category: self, toBase: { $0 }, fromBase: { $0 }),
                 UnitItem(id: "volume.m3", name: "Cubic Meter", symbol: "m³", category: self, toBase: { $0 * 1000 }, fromBase: { $0 / 1000 }),
-                UnitItem(id: "volume.us_tsp", name: "US Teaspoon", symbol: "US tsp", category: self, toBase: { $0 * 0.00492892159375 }, fromBase: { $0 / 0.00492892159375 }),
-                UnitItem(id: "volume.us_tbsp", name: "US Tablespoon", symbol: "US tbsp", category: self, toBase: { $0 * 0.01478676478125 }, fromBase: { $0 / 0.01478676478125 }),
-                UnitItem(id: "volume.us_floz", name: "US Fluid Ounce", symbol: "US fl oz", category: self, toBase: { $0 * 0.0295735295625 }, fromBase: { $0 / 0.0295735295625 }),
-                UnitItem(id: "volume.us_cup", name: "US Cup", symbol: "US cup", category: self, toBase: { $0 * 0.2365882365 }, fromBase: { $0 / 0.2365882365 }),
-                UnitItem(id: "volume.us_pt", name: "US Pint", symbol: "US pt", category: self, toBase: { $0 * 0.473176473 }, fromBase: { $0 / 0.473176473 }),
-                UnitItem(id: "volume.us_qt", name: "US Quart", symbol: "US qt", category: self, toBase: { $0 * 0.946352946 }, fromBase: { $0 / 0.946352946 }),
-                UnitItem(id: "volume.us_gal", name: "US Gallon", symbol: "US gal", category: self, toBase: { $0 * 3.785411784 }, fromBase: { $0 / 3.785411784 }),
-                UnitItem(id: "volume.uk_floz", name: "UK Fluid Ounce", symbol: "UK fl oz", category: self, toBase: { $0 * 0.0284130625 }, fromBase: { $0 / 0.0284130625 }),
-                UnitItem(id: "volume.uk_pt", name: "UK Pint", symbol: "UK pt", category: self, toBase: { $0 * 0.56826125 }, fromBase: { $0 / 0.56826125 }),
-                UnitItem(id: "volume.uk_qt", name: "UK Quart", symbol: "UK qt", category: self, toBase: { $0 * 1.1365225 }, fromBase: { $0 / 1.1365225 }),
-                UnitItem(id: "volume.uk_gal", name: "UK Gallon", symbol: "UK gal", category: self, toBase: { $0 * 4.54609 }, fromBase: { $0 / 4.54609 })
+                UnitItem(id: "volume.us_tsp", name: "Teaspoon", symbol: "tsp", category: self, toBase: { $0 * 0.00492892159375 }, fromBase: { $0 / 0.00492892159375 }),
+                UnitItem(id: "volume.us_tbsp", name: "Tablespoon", symbol: "tbsp", category: self, toBase: { $0 * 0.01478676478125 }, fromBase: { $0 / 0.01478676478125 }),
+                UnitItem(id: "volume.us_floz", name: "Fluid Ounce", symbol: "fl oz", category: self, toBase: { $0 * 0.0295735295625 }, fromBase: { $0 / 0.0295735295625 }),
+                UnitItem(id: "volume.us_cup", name: "Cup", symbol: "cup", category: self, toBase: { $0 * 0.2365882365 }, fromBase: { $0 / 0.2365882365 }),
+                UnitItem(id: "volume.us_pt", name: "Pint", symbol: "pt", category: self, toBase: { $0 * 0.473176473 }, fromBase: { $0 / 0.473176473 }),
+                UnitItem(id: "volume.us_qt", name: "Quart", symbol: "qt", category: self, toBase: { $0 * 0.946352946 }, fromBase: { $0 / 0.946352946 }),
+                UnitItem(id: "volume.us_gal", name: "Gallon", symbol: "gal", category: self, toBase: { $0 * 3.785411784 }, fromBase: { $0 / 3.785411784 })
             ]
         case .temperature:
             return [

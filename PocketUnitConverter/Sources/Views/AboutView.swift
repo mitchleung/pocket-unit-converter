@@ -90,7 +90,7 @@ struct AboutView: View {
                     .accessibilityLabel("Close")
                     .help("Close")
                 }
-                #else
+                #elseif os(iOS)
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         dismiss()

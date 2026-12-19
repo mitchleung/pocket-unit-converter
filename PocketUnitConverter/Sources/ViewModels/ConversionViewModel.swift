@@ -112,22 +112,22 @@ final class ConversionViewModel: ObservableObject {
         return Double(index) * step
     }
 
-    var fromNeighborSymbols: [String] {
+    var fromNeighborSymbols: [(offset: Int, symbol: String)] {
         neighborSymbols(for: fromUnitID)
     }
 
-    var toNeighborSymbols: [String] {
+    var toNeighborSymbols: [(offset: Int, symbol: String)] {
         neighborSymbols(for: toUnitID)
     }
 
-    private func neighborSymbols(for unitID: String) -> [String] {
+    private func neighborSymbols(for unitID: String) -> [(offset: Int, symbol: String)] {
         let units = unitsInDisplayOrder
         guard let index = units.firstIndex(where: { $0.id == unitID }) else { return [] }
-        let offsets = [-2, -1, 1, 2]
+        let offsets = [-3, -2, -1, 1, 2, 3]
         return offsets.compactMap { offset in
             let i = index + offset
-            guard i >= 0 && i < units.count else { return nil }
-            return units[i].symbol
+            guard units.indices.contains(i) else { return nil }
+            return (offset: offset, symbol: units[i].symbol)
         }
     }
 
