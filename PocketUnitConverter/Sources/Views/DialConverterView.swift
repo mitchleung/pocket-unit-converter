@@ -7,7 +7,15 @@ struct DialConverterView: View {
 
     @State private var fromDragAccumulated: CGFloat = 0
     @State private var toDragAccumulated: CGFloat = 0
+    @State private var keyboardHeight: CGFloat = 0
     private let stepThreshold: CGFloat = 22
+
+    private func keyboardLift(inputY: CGFloat, viewHeight: CGFloat) -> CGFloat {
+        guard inputFocused, keyboardHeight > 0 else { return 0 }
+        let inputBottomApprox = inputY + 44
+        let keyboardTop = viewHeight - keyboardHeight
+        return max(0, inputBottomApprox - keyboardTop + 12)
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -66,48 +74,49 @@ struct DialConverterView: View {
 
                 // Gesture areas (limited to each half)
                 HStack(spacing: 0) {
+                    VStack(spacing: 0) {
+                        // Reserve top-left corner for the About button.
+                        Color.clear
+                            .frame(width: w / 2, height: 112)
+                            .allowsHitTesting(false)
+
+                        Color.clear
+                            .frame(width: w / 2, height: max(0, h - 112))
+                            .contentShape(Rectangle())
+                            .gesture(
+                                DragGesture(minimumDistance: 4)
+                                    .onChanged { value in
+                                        let delta = value.translation.height - fromDragAccumulated
+                                        if abs(delta) >= stepThreshold {
+                                            let steps = Int(delta / stepThreshold)
+                                            viewModel.stepFromUnit(by: -steps)
+                                            fromDragAccumulated += CGFloat(steps) * stepThreshold
+                                        }
+                                    }
+                                    .onEnded { _ in
+                                        fromDragAccumulated = 0
+                                    }
+                            )
+                    }
+                    .frame(width: w / 2, height: h)
+
                     Color.clear
                         .frame(width: w / 2, height: h)
                         .contentShape(Rectangle())
                         .gesture(
                             DragGesture(minimumDistance: 4)
                                 .onChanged { value in
-                                    let delta = value.translation.height - fromDragAccumulated
+                                    let delta = value.translation.height - toDragAccumulated
                                     if abs(delta) >= stepThreshold {
                                         let steps = Int(delta / stepThreshold)
-                                        viewModel.stepFromUnit(by: -steps)
-                                        fromDragAccumulated += CGFloat(steps) * stepThreshold
+                                        viewModel.stepToUnit(by: -steps)
+                                        toDragAccumulated += CGFloat(steps) * stepThreshold
                                     }
                                 }
                                 .onEnded { _ in
-                                    fromDragAccumulated = 0
+                                    toDragAccumulated = 0
                                 }
                         )
-
-                    VStack(spacing: 0) {
-                        Color.clear
-                            .frame(width: w / 2, height: 56)
-                            .allowsHitTesting(false)
-
-                        Color.clear
-                            .frame(width: w / 2, height: max(0, h - 56))
-                            .contentShape(Rectangle())
-                            .gesture(
-                                DragGesture(minimumDistance: 4)
-                                    .onChanged { value in
-                                        let delta = value.translation.height - toDragAccumulated
-                                        if abs(delta) >= stepThreshold {
-                                            let steps = Int(delta / stepThreshold)
-                                            viewModel.stepToUnit(by: -steps)
-                                            toDragAccumulated += CGFloat(steps) * stepThreshold
-                                        }
-                                    }
-                                    .onEnded { _ in
-                                        toDragAccumulated = 0
-                                    }
-                            )
-                    }
-                    .frame(width: w / 2, height: h)
                 }
 
                 // Center divider
@@ -201,7 +210,6 @@ struct DialConverterView: View {
                 // About button
                 VStack {
                     HStack {
-                        Spacer()
                         Button {
                             showAbout = true
                         } label: {
@@ -215,16 +223,17 @@ struct DialConverterView: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel("About")
                         .help("About")
+                        Spacer()
                     }
                     Spacer()
                 }
-                .padding(.top, 10)
-                .padding(.trailing, 14)
+                .padding(.top, 72)
+                .padding(.leading, 16)
                 .zIndex(10)
             }
             .ignoresSafeArea()
-            .offset(y: inputFocused ? (isCompactHeight ? -90 : -130) : 0)
-            .animation(.easeInOut(duration: 0.2), value: inputFocused)
+            .offset(y: -keyboardLift(inputY: h * (isCompactHeight ? 0.84 : 0.82), viewHeight: h))
+            .animation(.easeInOut(duration: 0.2), value: keyboardLift(inputY: h * (isCompactHeight ? 0.84 : 0.82), viewHeight: h))
             #if os(iOS)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -233,6 +242,19 @@ struct DialConverterView: View {
                         inputFocused = false
                     }
                     .tint(AppTheme.brassGold)
+                }
+            }
+            .task {
+                for await note in NotificationCenter.default.notifications(named: UIResponder.keyboardWillChangeFrameNotification) {
+                    guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { continue }
+                    let screen = UIScreen.main.bounds
+                    let isDocked = frame.maxY >= screen.maxY - 1 && frame.width >= screen.width - 1
+                    keyboardHeight = isDocked ? max(0, screen.height - frame.minY) : 0
+                }
+            }
+            .task {
+                for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
+                    keyboardHeight = 0
                 }
             }
             #endif

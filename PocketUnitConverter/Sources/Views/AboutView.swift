@@ -31,10 +31,22 @@ struct AboutView: View {
                         .foregroundStyle(AppTheme.silverTick.opacity(0.85))
                         .padding(.horizontal)
 
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label("Offline and on-device", systemImage: "wifi.slash")
-                        Label("Length, Weight/Mass, Volume, Temperature, Area", systemImage: "ruler")
-                        Label("iOS, iPadOS, macOS, watchOS", systemImage: "apple.logo")
+                    Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+                        GridRow {
+                            Image(systemName: "wifi.slash")
+                                .frame(width: 22)
+                            Text("Offline and on-device")
+                        }
+                        GridRow {
+                            Image(systemName: "ruler")
+                                .frame(width: 22)
+                            Text("Length, Weight/Mass, Volume, Temperature, Area")
+                        }
+                        GridRow {
+                            Image(systemName: "apple.logo")
+                                .frame(width: 22)
+                            Text("iOS, iPadOS, macOS, watchOS")
+                        }
                     }
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.9))
