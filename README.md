@@ -31,7 +31,7 @@ Millimeter, Centimeter, Meter, Kilometer, Inch, Foot, Yard, Mile
 Milligram, Gram, Kilogram, Metric Ton, Ounce, Pound, Stone
 
 ### Volume
-Milliliter, Liter, Cubic Meter, US Teaspoon, US Tablespoon, US Fluid Ounce, US Cup, US Pint, US Quart, US Gallon, UK Fluid Ounce, UK Pint, UK Quart, UK Gallon
+Milliliter, Liter, Cubic Meter, Teaspoon, Tablespoon, Fluid Ounce, Cup, Pint, Quart, Gallon
 
 ### Temperature
 Celsius, Fahrenheit, Kelvin
